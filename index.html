@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Hi</title>
+  </head>
+  <body>
+    <h1>Hello world</h1>
+    <canvas id="canvas" width="300" height="300"></canvas>
+  </body>
+  <style>
+    h1 {
+      font-family: sans-serif, system-ui;
+    }
+
+    #canvas {
+      width: 300px;
+      height: 300px;
+    }
+  </style>
+  <script>
+    const canvas = document.getElementById("canvas");
+    const ctx = canvas.getContext("2d");
+
+    const distance = 5;
+    const scale = 200;
+    const v_theta = 0.5;
+    const v_phi = 1;
+
+    const points = [
+      [-1, -1, -1],
+      [-1, -1,  1],
+      [-1,  1, -1],
+      [-1,  1,  1],
+      [ 1, -1, -1],
+      [ 1, -1,  1],
+      [ 1,  1, -1],
+      [ 1,  1,  1],
+    ];
+
+    const edges = [
+      [0, 1],
+      [1, 3],
+      [3, 2],
+      [2, 0],
+      [4, 5],
+      [5, 7],
+      [7, 6],
+      [6, 4],
+      [0, 4],
+      [1, 5],
+      [2, 6],
+      [3, 7],
+    ];
+
+    let theta = 0;
+    let phi = 0;
+    let startTime = Date.now() / 1000;
+
+    function rotate(p) {
+      let x = p[0];
+      let y = p[1];
+      let z = p[2];
+
+      const cosTheta = Math.cos(theta);
+      const sinTheta = Math.sin(theta);
+
+      let newX = cosTheta * x - sinTheta * z;
+      let newY = y;
+      let newZ = sinTheta * x + cosTheta * z;
+
+      x = newX;
+      y = newY;
+      z = newZ;
+
+      const cosPhi = Math.cos(phi);
+      const sinPhi = Math.sin(phi);
+
+      newX = cosPhi * x + sinPhi * y;
+      newY = -sinPhi * x + cosPhi * y;
+
+      return [newX, newY, newZ];
+    }
+
+    function project(p) {
+      const multiplier = scale / (distance - p[2]);
+      return [p[0] * multiplier, p[1] * multiplier];
+    }
+
+    function animate() {
+      const points2d = points.map((p) => project(rotate(p)));
+
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      edges.forEach((e) => {
+        const firstVertex = points2d[e[0]];
+        console.log(firstVertex);
+        const secondVertex = points2d[e[1]];
+        ctx.beginPath();
+        ctx.moveTo(150 + firstVertex[0], 150 - firstVertex[1]);
+        ctx.lineTo(150 + secondVertex[0], 150 - secondVertex[1]);
+        ctx.stroke();
+      });
+
+      const oldStartTime = startTime;
+      startTime = Date.now() / 1000;
+      const deltaT = startTime - oldStartTime;
+      theta += deltaT * v_theta;
+      theta %= 2 * Math.PI;
+      phi += deltaT * v_phi;
+      phi %= 2 * Math.PI;
+      requestAnimationFrame(animate);
+    }
+
+    animate();
+  </script>
+</html>
